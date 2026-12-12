@@ -9,6 +9,40 @@ const GAMES = {
   'pikotto':      { url: 'https://pikotto.emojiclash.com/' },
 };
 
+// =====================================================================
+//  アクセス集計（EMOJI CLASH の Firebase の portal/pv に保存）
+//  見るとき → /stats.html   ※stats.html を開いたブラウザは以後カウントしない
+// =====================================================================
+(function(){
+  const DB = 'https://emoji1clash-default-rtdb.asia-southeast1.firebasedatabase.app/portal/pv';
+  try{
+    if (navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse|headless/i.test(navigator.userAgent)) return;
+    if (localStorage.getItem('yg_me')) return;
+  }catch(e){}
+  const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
+  const INC = { '.sv': { increment: 1 } };
+  function send(paths){
+    const body = {}; paths.forEach(p => body[day + '/' + p] = INC);
+    const url = DB + '.json?x-http-method-override=PATCH', data = JSON.stringify(body);
+    try{ if (navigator.sendBeacon && navigator.sendBeacon(url, data)) return; }catch(e){}
+    try{ fetch(url, { method: 'POST', body: data, keepalive: true, mode: 'no-cors' }); }catch(e){}
+  }
+  const page = (location.pathname.replace(/^\/+|\/+$/g, '').replace(/\.html$/, '') || 'top').replace(/[.#$\[\]\/]/g, '_').slice(0, 30);
+  const paths = ['total', 'pages/' + page];
+  try{
+    if (localStorage.getItem('yg_day') !== day){ localStorage.setItem('yg_day', day); paths.push('uu'); }
+  }catch(e){}
+  send(paths);
+  // 「遊ぶ」ボタンが押されたらゲームごとに数える
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    const k = a.dataset.play || Object.keys(GAMES).find(g => GAMES[g].url && a.href.startsWith(GAMES[g].url))
+      || (/^https:\/\/([a-z0-9-]+)\.emojiclash\.com/.exec(a.href) || [])[1];
+    if (k && k !== 'game-site') send(['play/' + k.replace(/[.#$\[\]\/]/g, '_').slice(0, 30)]);
+  }, true);
+})();
+
 (function(){
   // ---- 言語 ----
   const html = document.documentElement;
