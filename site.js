@@ -43,6 +43,41 @@ const GAMES = {
   }, true);
 })();
 
+// =====================================================================
+//  来訪者カウンター（トップの見出し下と、全ページのフッターに表示）
+// =====================================================================
+(function(){
+  const DB = 'https://emoji1clash-default-rtdb.asia-southeast1.firebasedatabase.app/portal/pv.json';
+  const st = document.createElement('style');
+  st.textContent = '.vcount{display:inline-flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:16px;padding:8px 14px;border:1px solid rgba(255,201,74,.45);border-radius:10px;background:rgba(18,13,31,.6);font-family:var(--dot,monospace);font-size:13px;letter-spacing:.06em;color:#f6f1ff}'
+    + '.vcount b{color:#ffc94a;font-size:18px;font-variant-numeric:tabular-nums;margin-left:6px}.vcount .lbl{opacity:.8}'
+    + 'footer .vcount{margin:0 0 12px;font-size:12px;padding:6px 12px}footer .vcount b{font-size:15px}';
+  document.head.appendChild(st);
+  const L = (ja, en, km) => '<span class="ja">' + ja + '</span><span class="en hk">' + en + '</span><span class="km">' + km + '</span>';
+  function box(){
+    const d = document.createElement('div'); d.className = 'vcount'; d.setAttribute('aria-live', 'polite');
+    d.innerHTML = '<span class="lbl">' + L('累計来訪者', 'TOTAL VISITORS', 'អ្នកទស្សនាសរុប') + '<b data-v="total">…</b></span>'
+      + '<span class="lbl">' + L('今日', 'TODAY', 'ថ្ងៃនេះ') + '<b data-v="today">…</b></span>';
+    return d;
+  }
+  const spots = [];
+  const row = document.querySelector('.hero-grid .row');
+  if (row){ const b = box(); row.insertAdjacentElement('afterend', b); spots.push(b); }
+  const ft = document.querySelector('footer .wrap');
+  if (ft){ const b = box(); ft.insertBefore(b, ft.firstChild); spots.push(b); }
+  if (!spots.length) return;
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
+  fetch(DB).then(r => r.json()).then(D => {
+    D = D || {}; let total = 0;
+    Object.keys(D).forEach(k => { if (k >= '2026') total += (D[k] && D[k].uu) || 0; });
+    const t = (D[today] && D[today].uu) || 0;
+    spots.forEach(b => {
+      b.querySelector('[data-v="total"]').textContent = total.toLocaleString();
+      b.querySelector('[data-v="today"]').textContent = t.toLocaleString();
+    });
+  }).catch(() => spots.forEach(b => b.remove()));
+})();
+
 (function(){
   // ---- 言語 ----
   const html = document.documentElement;
