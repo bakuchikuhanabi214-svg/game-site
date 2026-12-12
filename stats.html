@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>アクセス集計 | 宵宮ゲームズ</title>
+<style>
+body{font:15px/1.6 system-ui,sans-serif;background:#120d1f;color:#f6f1ff;margin:0;padding:20px}
+.w{max-width:640px;margin:auto}h1{font-size:20px;margin:0 0 4px}p{color:#b9b0d0;margin:0 0 14px;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.c{background:#221a38;border-radius:10px;padding:10px}.c b{display:block;font-size:24px;color:#ffc94a}.c span{font-size:12px;color:#b9b0d0}
+table{border-collapse:collapse;width:100%;margin-bottom:18px;font-size:14px}th,td{border-bottom:1px solid #332a4d;padding:6px;text-align:right}
+th:first-child,td:first-child{text-align:left}th{color:#b9b0d0;font-weight:600}h2{font-size:16px;margin:18px 0 6px}
+select{background:#221a38;color:#fff;border:1px solid #443a63;border-radius:6px;padding:4px}
+</style></head><body><div class="w">
+<h1>宵宮ゲームズ アクセス集計</h1>
+<p>日本時間・日ごと。ボットと、このページを開いたことのあるブラウザ（あなた自身）は数えていません。<br>人数＝その日に初めて来た人の数（同じ人が別の日に来るとまた1人）。</p>
+<div style="margin-bottom:10px">期間 <select id="rng"><option value="7">7日</option><option value="30" selected>30日</option><option value="90">90日</option></select></div>
+<div class="cards"><div class="c"><b id="sPv">-</b><span>PV</span></div><div class="c"><b id="sUu">-</b><span>人数（延べ）</span></div><div class="c"><b id="sPl">-</b><span>「遊ぶ」クリック</span></div></div>
+<h2>日ごと</h2><table id="tDay"></table>
+<h2>ゲーム別「遊ぶ」クリック</h2><table id="tPlay"></table>
+<h2>ページ別PV</h2><table id="tPage"></table>
+</div>
+<script>
+try{ localStorage.setItem('yg_me','1'); }catch(e){}
+const DB='https://emoji1clash-default-rtdb.asia-southeast1.firebasedatabase.app/portal/pv.json';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function table(id,head,rows){document.getElementById(id).innerHTML='<tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+(rows.length?rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+head.length+'">まだデータがありません</td></tr>');}
+async function load(){
+  const n=+document.getElementById('rng').value;
+  let D={};
+  try{ D=await (await fetch(DB+'?orderBy="$key"&limitToLast='+n)).json()||{}; if(D.error) throw new Error(D.error); }
+  catch(e){ document.getElementById('tDay').innerHTML='<tr><td>読み込み失敗：'+esc(e.message)+'</td></tr>'; return; }
+  const days=Object.keys(D).filter(d=>d>='2026').sort().reverse(); let pv=0,uu=0,pl=0; const P={},G={};
+  const dayRows=days.map(d=>{const x=D[d]||{}; const p=Object.values(x.play||{}).reduce((a,b)=>a+b,0);
+    pv+=x.total||0; uu+=x.uu||0; pl+=p;
+    for(const[k,v]of Object.entries(x.pages||{}))P[k]=(P[k]||0)+v;
+    for(const[k,v]of Object.entries(x.play||{}))G[k]=(G[k]||0)+v;
+    return [d,x.total||0,x.uu||0,p];});
+  sPv.textContent=pv; sUu.textContent=uu; sPl.textContent=pl;
+  table('tDay',['日付','PV','人数','遊ぶ'],dayRows);
+  table('tPlay',['ゲーム','クリック'],Object.entries(G).sort((a,b)=>b[1]-a[1]));
+  table('tPage',['ページ','PV'],Object.entries(P).sort((a,b)=>b[1]-a[1]));
+}
+document.getElementById('rng').onchange=load; load();
+</script></body></html>
