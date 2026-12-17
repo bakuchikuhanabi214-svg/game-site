@@ -1,4 +1,4 @@
-/* 宵宮ゲームズ — ネオン・アーケード */
+/* EMOCLA GAMES — ネオン・アーケード */
 :root{
   --bg:#07070c;      /* 筐体の黒 */
   --panel:#10101a;
@@ -156,7 +156,17 @@ footer .copy.dev{font-family:inherit;font-size:13px;opacity:.85;margin-bottom:4p
   .logo{font-size:20px}
   .logo .mark{display:none}
   .lang button{padding:5px 9px;font-size:13px}
-  .cards{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr 1fr;gap:12px}
+  .card{border-width:1px;border-radius:10px}
+  .card .stage,.card .desc,.card .tags,.card .yomi{display:none!important}
+  .card .title{padding:10px 10px 0}
+  .card h3{font-size:15px;line-height:1.35}
+  .card .genre{display:block;font-size:11px;color:var(--muted);font-family:var(--dot);margin-bottom:2px}
+  .card .body{padding:8px 10px 10px;gap:0}
+  .card .actions{flex-direction:column;gap:6px;padding-top:0}
+  .card .btn{font-size:14px;padding:9px 8px}
+  .card .btn.ghost{font-size:12px;padding:6px 8px}
+  .card .btn .ic{font-size:11px}
   .news li{grid-template-columns:1fr;gap:0}
   .btn{font-size:17px;padding:12px 20px}
 }
