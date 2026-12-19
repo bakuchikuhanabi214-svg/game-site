@@ -8,6 +8,7 @@ const GAMES = {
   'tuktuk':       { url: 'https://tuktuk.emojiclash.com/' },
   'pikotto':      { url: 'https://pikotto.emojiclash.com/' },
   'jinsei':       { url: 'https://jinsei.emojiclash.com/' },
+  'anayomi':      { url: 'https://yomi.emojiclash.com/' },
 };
 
 // =====================================================================
