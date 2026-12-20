@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>にほんごクイズ・オンライン</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&family=Klee+One:wght@600&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#1b1622;--soft:#f6f1f3;--line:#e8dfe3;--red:#e23c4a;--sun:#ffc93c;--c1:#e23c4a;--c2:#2f6fe0;--c3:#e6a400;--c4:#1f9e5a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Kantumruy Pro","M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;min-height:100dvh}
+.jp{font-family:"M PLUS Rounded 1c","Kantumruy Pro",sans-serif}.kana{font-family:"Klee One","M PLUS Rounded 1c",serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+.hide{display:none!important}
+.scr{min-height:100dvh;max-width:900px;margin:0 auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.btn{display:block;width:100%;min-height:56px;border-radius:16px;font-weight:800;font-size:20px;background:var(--red);color:#fff;box-shadow:0 5px 0 #a8202c}
+.btn.gray{background:var(--soft);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+input{width:100%;min-height:60px;border:3px solid var(--line);border-radius:16px;padding:0 16px;font-size:24px;font-weight:800;text-align:center;background:var(--bg)}
+.err{color:#c42836;font-weight:700;min-height:28px;text-align:center}
+.hero{background:var(--red);color:#fff;margin:-16px -16px 0;padding:28px 20px 60px;position:relative;overflow:hidden}
+.hero h1{margin:0;font:800 clamp(36px,10vw,52px)/1.05 "M PLUS Rounded 1c",sans-serif}
+.hero p{margin:8px 0 0}.hero h1,.hero p{position:relative}
+.sunc{position:absolute;right:-40px;top:-30px;width:180px;height:180px;border-radius:50%;background:var(--sun)}
+.card{background:var(--bg);border:2px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:12px;box-shadow:0 6px 0 var(--line)}
+.lv{display:grid;grid-template-columns:60px 1fr;align-items:center;gap:12px;text-align:start;background:var(--soft);border-radius:16px;padding:10px;min-height:76px}
+.lv .ic{width:60px;height:60px;border-radius:14px;display:grid;place-items:center;color:#fff;font:600 30px/1 "Klee One",serif}
+.lv b{display:block;line-height:1.3}.lv small{opacity:.75;line-height:1.3;display:block}
+.top{display:flex;align-items:center;gap:10px;font-weight:700}
+.top .grow{flex:1}.pill{background:var(--ink);color:#fff;border-radius:999px;padding:4px 14px}
+.timer{height:10px;border-radius:9px;background:var(--soft);margin:10px 0;overflow:hidden}.timer i{display:block;height:100%;width:100%;background:var(--red)}
+.qbox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:10px 0 16px}
+.qtext{font-size:17px;opacity:.85}
+.big{font-size:clamp(80px,26vw,150px);line-height:1.1;font-weight:600}
+.mid{font-size:clamp(30px,9vw,54px);line-height:1.3;font-weight:800}
+.emo{font-size:60px;line-height:1}
+.blank{display:inline-block;min-width:2.4em;border-bottom:4px solid var(--red)}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.a{display:flex;align-items:center;gap:10px;min-height:96px;border-radius:16px;padding:12px;color:#fff;font-weight:800;font-size:clamp(20px,5.4vw,30px);line-height:1.2;text-align:start;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.a.sm{font-size:clamp(15px,4.2vw,20px);font-weight:700}.a.kn span{font-family:"Klee One",serif;font-size:clamp(34px,10vw,48px)}
+.a svg{flex:none;width:26px;height:26px;fill:#fff}.a span{overflow-wrap:anywhere}
+.a:nth-child(1){background:var(--c1)}.a:nth-child(2){background:var(--c2)}.a:nth-child(3){background:var(--c3)}.a:nth-child(4){background:var(--c4)}
+.a.dim{opacity:.25}.a.ok{outline:4px solid var(--ink);outline-offset:2px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.huge{font:800 clamp(56px,16vw,110px)/1 "M PLUS Rounded 1c",sans-serif;letter-spacing:.06em}
+.names{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:800px}
+.names span{background:var(--soft);border-radius:999px;padding:6px 14px;font-weight:700}
+.full{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:20px;gap:8px}
+.full.good{background:#1f9e5a}.full.bad{background:#c42836}.full.wait{background:#2f6fe0}
+.full h2{margin:0;font-size:34px;line-height:1.2}.full .plus{font:800 26px/1 "M PLUS Rounded 1c";background:rgba(255,255,255,.22);padding:8px 18px;border-radius:999px}
+.rank{list-style:none;padding:0;margin:0;width:100%;max-width:640px;display:grid;gap:8px}
+.rank li{display:flex;justify-content:space-between;gap:10px;background:var(--soft);border-radius:14px;padding:12px 16px;font-weight:800;font-size:20px}
+.rank li:first-child{background:var(--sun)}
+.bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;height:180px;width:100%;max-width:640px}
+.bars div{border-radius:10px 10px 0 0;color:#fff;font-weight:800;text-align:center;padding-top:4px;min-height:30px}
+.avs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.avs button{aspect-ratio:1;border-radius:12px;background:var(--soft);font-size:clamp(22px,6vw,30px);line-height:1;border:3px solid transparent}
+.avs button.on{border-color:var(--red);background:#ffe3e6}
+@media(max-width:420px){.avs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.me{font-size:84px;line-height:1}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:10px;width:100%;max-width:640px}
+.pod div{flex:1;border-radius:14px 14px 0 0;color:#1b1622;text-align:center;padding:8px 4px;font-weight:800}
+.pod .e{font-size:44px;line-height:1.1}.pod small{display:block;font-size:14px;overflow-wrap:anywhere}
+#qr{background:#fff;padding:10px;border-radius:12px}
+.banner{background:#fff3cd;color:#5a4300;padding:12px;border-radius:12px;font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- 入口 -->
+<section class="scr" id="s-entry">
+  <div class="hero"><div class="sunc"></div><h1>にほんご<br>クイズ</h1><p>ហ្គេមសំណួរភាសាជប៉ុន · លេងជាមួយគ្នា</p></div>
+  <div class="card" style="margin-top:-36px;position:relative">
+    <div id="cfgwarn" class="banner hide">firebaseConfig がまだ設定されていません（index.html の下の方）</div>
+    <input id="pin" inputmode="numeric" maxlength="6" placeholder="លេខកូដ PIN" autocomplete="off">
+    <input id="name" maxlength="16" placeholder="ឈ្មោះរបស់អ្នក" autocomplete="off">
+    <div style="font-weight:700;text-align:center">ជ្រើសរើសតួអង្គ</div>
+    <div class="avs" id="avs"></div>
+    <div class="err" id="jerr"></div>
+    <button class="btn" id="join">ចូលលេង</button>
+  </div>
+  <div style="display:grid;gap:12px;margin-top:22px">
+    <button class="btn gray" id="toHost">👩‍🏫 បង្កើតហ្គេម (សម្រាប់គ្រូ)</button>
+    <a class="btn gray" href="solo.html" style="text-decoration:none;display:grid;place-items:center">លេងម្នាក់ឯង</a>
+  </div>
+</section>
+
+<!-- 先生：レベル選択 -->
+<section class="scr hide" id="s-hlevel">
+  <div class="top"><button class="btn gray" style="width:auto;padding:0 16px;min-height:44px" data-back>←</button><div class="grow">ជ្រើសរើសថ្នាក់</div></div>
+  <div class="card" style="margin-top:16px" id="levels"></div>
+  <div class="err" id="herr"></div>
+</section>
+
+<!-- 先生：ロビー -->
+<section class="scr hide" id="s-lobby">
+  <div class="center">
+    <div>ចូលទៅកាន់ <b id="joinurl" class="jp"></b></div>
+    <div>លេខកូដ PIN</div>
+    <div class="huge" id="lpin"></div>
+    <div id="qr"></div>
+    <div><b id="lcount">0</b> / ៣០ នាក់បានចូល</div>
+    <div class="names" id="lnames"></div>
+  </div>
+  <button class="btn" id="hstart" disabled>ចាប់ផ្តើម</button>
+</section>
+
+<!-- 先生：出題 -->
+<section class="scr hide" id="s-hq">
+  <div class="top"><div class="grow" id="hcnt"></div><div class="pill" id="hans">0</div></div>
+  <div class="timer"><i id="hbar"></i></div>
+  <div class="qbox" id="hqbox"></div>
+  <div class="ans" id="hopts"></div>
+  <button class="btn gray" id="hskip" style="margin-top:12px">បញ្ចប់ពេលវេលា</button>
+</section>
+
+<!-- 先生：答え合わせ -->
+<section class="scr hide" id="s-hrev">
+  <div class="center">
+    <div class="qtext">ចម្លើយត្រឹមត្រូវ</div>
+    <div class="mid jp" id="rvans"></div>
+    <div class="bars" id="rvbars"></div>
+  </div>
+  <button class="btn" id="hboard">ចំណាត់ថ្នាក់ →</button>
+</section>
+
+<!-- 先生：順位 -->
+<section class="scr hide" id="s-hboard">
+  <div class="center"><h2 style="margin:0;font-size:32px" id="bhead">ចំណាត់ថ្នាក់</h2><div class="pod hide" id="bpod"></div><ol class="rank" id="brank"></ol></div>
+  <button class="btn" id="hnext">បន្ទាប់ →</button>
+</section>
+
+<!-- 生徒：待機・出題 -->
+<section class="scr hide" id="s-pwait"><div class="center"><div class="me" id="pwav">🙌</div><h2 id="pwname" style="margin:0"></h2><div>កំពុងរង់ចាំគ្រូចាប់ផ្តើម...</div></div></section>
+<section class="scr hide" id="s-pq">
+  <div class="top"><div class="grow" id="pcnt"></div><div class="pill" id="pscore">0</div></div>
+  <div class="timer"><i id="pbar"></i></div>
+  <div class="qbox" id="pqbox"></div>
+  <div class="ans" id="popts"></div>
+</section>
+<div class="full wait hide" id="pdone"><h2>បានឆ្លើយ! ✋</h2><div>កំពុងរង់ចាំអ្នកផ្សេង...</div></div>
+<div class="full hide" id="pres"><div class="me" id="prav"></div><h2 id="prh"></h2><div id="prplus"></div><div id="prinfo" style="font-size:20px"></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(()=>{
+/* ======= ここに Firebase の設定を貼る ======= */
+const firebaseConfig = {
+  apiKey: "PASTE_HERE",
+  authDomain: "PASTE_HERE",
+  databaseURL: "PASTE_HERE",
+  projectId: "PASTE_HERE",
+  appId: "PASTE_HERE"
+};
+/* ========================================== */
+
+/* ===== 問題データ（solo.html と同じ。クメール語は要確認） ===== */
+const H="あa いi うu えe おo かka きki くku けke こko さsa しshi すsu せse そso たta ちchi つtsu てte とto なna にni ぬnu ねne のno はha ひhi ふfu へhe ほho まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa をwo んn".split(" ").map(s=>({k:s[0],r:s.slice(1)}));
+const LOOK={"ぬ":"めねの","め":"ぬあの","ね":"れわぬ","れ":"ねわる","わ":"ねれ","は":"ほけま","ほ":"はま","ま":"ほも","さ":"ちきそ","ち":"さら","き":"さま","る":"ろら","ろ":"るら","あ":"おめ","お":"あむ","い":"こり","こ":"いに","し":"つも","つ":"しう","う":"らつ","ら":"うち","く":"へし","て":"そと","そ":"てろ","ん":"そ","た":"な","な":"た"};
+const V9=[{j:"おはようございます",km:"អរុណសួស្តី",e:"🌅"},{j:"こんにちは",km:"សួស្តី",e:"👋"},{j:"こんばんは",km:"សាយណ្ហសួស្តី",e:"🌙"},{j:"ありがとうございます",km:"អរគុណ",e:"🙏"},{j:"すみません",km:"សុំទោស",e:"🙇"},{j:"さようなら",km:"លាហើយ",e:"👋"},{j:"おやすみなさい",km:"រាត្រីសួស្តី",e:"😴"},{j:"はじめまして",km:"រីករាយដែលបានស្គាល់",e:"🤝"},{j:"いち",km:"១ (មួយ)",e:"1️⃣"},{j:"に",km:"២ (ពីរ)",e:"2️⃣"},{j:"さん",km:"៣ (បី)",e:"3️⃣"},{j:"よん",km:"៤ (បួន)",e:"4️⃣"},{j:"ご",km:"៥ (ប្រាំ)",e:"5️⃣"},{j:"ろく",km:"៦ (ប្រាំមួយ)",e:"6️⃣"},{j:"なな",km:"៧ (ប្រាំពីរ)",e:"7️⃣"},{j:"はち",km:"៨ (ប្រាំបី)",e:"8️⃣"},{j:"きゅう",km:"៩ (ប្រាំបួន)",e:"9️⃣"},{j:"じゅう",km:"១០ (ដប់)",e:"🔟"},{j:"おとうさん",km:"ឪពុក",e:"👨"},{j:"おかあさん",km:"ម្តាយ",e:"👩"},{j:"おにいさん",km:"បងប្រុស",e:"👦"},{j:"おねえさん",km:"បងស្រី",e:"👧"},{j:"あか",km:"ពណ៌ក្រហម",e:"🟥"},{j:"あお",km:"ពណ៌ខៀវ",e:"🟦"},{j:"しろ",km:"ពណ៌ស",e:"⬜"},{j:"くろ",km:"ពណ៌ខ្មៅ",e:"⬛"},{j:"きいろ",km:"ពណ៌លឿង",e:"🟨"},{j:"みず",km:"ទឹក",e:"💧"},{j:"ごはん",km:"បាយ",e:"🍚"},{j:"ねこ",km:"ឆ្មា",e:"🐱"},{j:"いぬ",km:"ឆ្កែ",e:"🐶"},{j:"ほん",km:"សៀវភៅ",e:"📕"},{j:"がっこう",km:"សាលារៀន",e:"🏫"},{j:"せんせい",km:"គ្រូ",e:"🧑‍🏫"},{j:"がくせい",km:"សិស្ស",e:"🎒"},{j:"ともだち",km:"មិត្តភក្តិ",e:"🧑‍🤝‍🧑"},{j:"くるま",km:"ឡាន",e:"🚗"}];
+const V5=[{k:"山",r:"やま",km:"ភ្នំ"},{k:"川",r:"かわ",km:"ទន្លេ"},{k:"水",r:"みず",km:"ទឹក"},{k:"火",r:"ひ",km:"ភ្លើង"},{k:"人",r:"ひと",km:"មនុស្ស"},{k:"口",r:"くち",km:"មាត់"},{k:"目",r:"め",km:"ភ្នែក"},{k:"手",r:"て",km:"ដៃ"},{k:"雨",r:"あめ",km:"ភ្លៀង"},{k:"花",r:"はな",km:"ផ្កា"},{k:"学校",r:"がっこう",km:"សាលារៀន"},{k:"先生",r:"せんせい",km:"គ្រូ"},{k:"今日",r:"きょう",km:"ថ្ងៃនេះ"},{k:"明日",r:"あした",km:"ថ្ងៃស្អែក"},{k:"昨日",r:"きのう",km:"ម្សិលមិញ"},{k:"大きい",r:"おおきい",km:"ធំ"},{k:"小さい",r:"ちいさい",km:"តូច"},{k:"高い",r:"たかい",km:"ថ្លៃ / ខ្ពស់"},{k:"安い",r:"やすい",km:"ថោក"},{k:"食べる",r:"たべる",km:"ញ៉ាំ"},{k:"飲む",r:"のむ",km:"ផឹក"},{k:"行く",r:"いく",km:"ទៅ"},{k:"来る",r:"くる",km:"មក"},{k:"見る",r:"みる",km:"មើល"},{k:"書く",r:"かく",km:"សរសេរ"}];
+const G5=[{s:"わたし ＿ がくせいです。",a:"は",o:["は","を","に","で"]},{s:"パン ＿ たべます。",a:"を",o:["を","は","に","の"]},{s:"あした がっこう ＿ いきます。",a:"に",o:["に","を","の","が"]},{s:"としょかん ＿ べんきょうします。",a:"で",o:["で","を","が","の"]},{s:"これは わたし ＿ ほんです。",a:"の",o:["の","に","を","で"]},{s:"わたしは ねこ ＿ すきです。",a:"が",o:["が","を","で","に"]},{s:"きのう えいがを ＿。",a:"みました",o:["みました","みます","みて","みましょう"]},{s:"この りんごは ＿ ですか。",a:"いくら",o:["いくら","だれ","どこ","いつ"]},{s:"トイレは ＿ ですか。",a:"どこ",o:["どこ","なに","いくら","だれ"]},{s:"あの ひとは ＿ ですか。",a:"だれ",o:["だれ","どこ","いつ","いくら"]},{s:"たんじょうびは ＿ ですか。",a:"いつ",o:["いつ","だれ","どこ","なに"]},{s:"わたしは コーヒーを ＿。（ផឹក）",a:"のみます",o:["のみます","たべます","みます","いきます"]}];
+const TX={k2r:"តើអក្សរនេះអានថាដូចម្តេច?",r2k:"តើអក្សរមួយណាអានថា",j2m:"តើពាក្យនេះមានន័យថាអ្វី?",m2j:"តើភាសាជប៉ុននិយាយថាដូចម្តេច?",kr:"តើអក្សរកាន់ជិនេះអានថាដូចម្តេច?",km:"តើពាក្យនេះមានន័យថាអ្វី?",g:"ជ្រើសរើសពាក្យដែលត្រូវដាក់ក្នុងចន្លោះ"};
+const LV=[{id:"g8",n:"ថ្នាក់ទី ៨",d:"ហ៊ីរ៉ាហ្គាណា (ひらがな)",ic:"あ",c:"#e23c4a"},{id:"g9",n:"ថ្នាក់ទី ៩–១០",d:"ពាក្យស្វាគមន៍ និងពាក្យមូលដ្ឋាន",ic:"こ",c:"#2f6fe0"},{id:"g11",n:"ថ្នាក់ទី ១១–១២",d:"JLPT N5 · កាន់ជិ និងវេយ្យាករណ៍",ic:"日",c:"#1f9e5a"}];
+const LIMIT=20, NQ=10, MAXP=30;
+const AV=["🐱","🐶","🐼","🐸","🐵","🦊","🐯","🐰","🐻","🐨","🐷","🐔","🐧","🦄","🐙","🐲"];
+let myAv=AV[Math.random()*AV.length|0];
+try{const a=localStorage.getItem("nq-av");if(AV.includes(a))myAv=a}catch(e){}
+const avOf=p=>AV.includes(p&&p.av)?p.av:"🙂";
+
+/* ===== 道具 ===== */
+const $=i=>document.getElementById(i);
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kmn=n=>String(n).replace(/\d/g,d=>"០១២៣៤៥៦៧៨៩"[d]);
+const pick=(pool,ans,key,extra=[])=>{const out=[ans];for(const x of [...extra,...sh(pool)]){if(out.length>=4)break;if(!out.some(o=>o[key]===x[key]))out.push(x)}return sh(out)};
+const SHAPES=['<svg viewBox="0 0 24 24"><path d="M12 2 23 21H1z"/></svg>','<svg viewBox="0 0 24 24"><path d="M12 1 23 12 12 23 1 12z"/></svg>','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/></svg>','<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/></svg>'];
+const SCR=["s-entry","s-hlevel","s-lobby","s-hq","s-hrev","s-hboard","s-pwait","s-pq"];
+const show=id=>{SCR.forEach(s=>$(s).classList.toggle("hide",s!==id));$("pdone").classList.add("hide");$("pres").classList.add("hide");scrollTo(0,0)};
+
+/* 問題：pub は全員に見せる、ans（正解番号）は先生だけ */
+function makeQs(lv){
+  const out=[];
+  if(lv==="g8")sh(H).slice(0,NQ).forEach((h,i)=>{
+    const look=(LOOK[h.k]||"").split("").map(k=>H.find(x=>x.k===k)).filter(Boolean);
+    if(i%2===0){const o=pick(H,h,"k");out.push({q:{t:"k2r",m:h.k,st:"kana",o:o.map(x=>x.r)},a:o.indexOf(h)})}
+    else{const o=pick(H,h,"k",look);out.push({q:{t:"r2k",m:"「 "+h.r+" 」",st:"mid",o:o.map(x=>x.k),kn:1},a:o.indexOf(h)})}
+  });
+  if(lv==="g9")sh(V9).slice(0,NQ).forEach((v,i)=>{const o=pick(V9,v,"j");
+    out.push(i%2===0?{q:{t:"j2m",m:v.j,st:"mid",o:o.map(x=>x.km),sm:1},a:o.indexOf(v)}:{q:{t:"m2j",e:v.e,m:v.km,st:"mid",o:o.map(x=>x.j),sm:1},a:o.indexOf(v)})});
+  if(lv==="g11"){
+    sh(V5).slice(0,6).forEach((v,i)=>{const o=pick(V5,v,"k");
+      out.push(i%2===0?{q:{t:"kr",m:v.k,st:"kanji",o:o.map(x=>x.r)},a:o.indexOf(v)}:{q:{t:"km",m:v.k,s:v.r,st:"kanji",o:o.map(x=>x.km),sm:1},a:o.indexOf(v)})});
+    sh(G5).slice(0,4).forEach(g=>{const o=sh(g.o);out.push({q:{t:"g",m:g.s,st:"gram",o},a:o.indexOf(g.a)})});
+    return sh(out);
+  }
+  return out;
+}
+function qHTML(q){
+  let m=esc(q.m);
+  if(q.st==="gram")m=m.replace("＿",'<span class="blank">　</span>');
+  const cls={kana:"big kana",kanji:"big jp",mid:"mid jp",gram:"mid jp"}[q.st];
+  const sz=q.st==="kanji"?' style="font-size:clamp(60px,20vw,110px)"':q.st==="gram"?' style="font-size:clamp(24px,7vw,40px)"':q.t==="m2j"?' style="font-size:30px"':"";
+  return `<div class="qtext">${TX[q.t]}</div>${q.e?`<div class="emo">${esc(q.e)}</div>`:""}<div class="${cls}"${sz}>${m}</div>${q.s?`<div class="jp" style="opacity:.7">${esc(q.s)}</div>`:""}`;
+}
+const optsHTML=(q,btn)=>q.o.map((o,i)=>`<${btn?"button":"div"} class="a${q.sm?" sm":""}${q.kn?" kn":""}" data-i="${i}">${SHAPES[i]}<span class="jp">${esc(o)}</span></${btn?"button":"div"}>`).join("");
+
+const drawAv=()=>{$("avs").innerHTML=AV.map(a=>`<button type="button" class="${a===myAv?"on":""}" data-a="${a}" aria-label="avatar">${a}</button>`).join("")};
+drawAv();
+$("avs").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;myAv=b.dataset.a;try{localStorage.setItem("nq-av",myAv)}catch(e){}drawAv()};
+/* ===== Firebase ===== */
+if(String(firebaseConfig.apiKey).includes("PASTE")){$("cfgwarn").classList.remove("hide");return}
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database(),TS=firebase.database.ServerValue.TIMESTAMP;
+let uid=null,off=0;
+const now=()=>Date.now()+off;
+db.ref(".info/serverTimeOffset").on("value",s=>off=s.val()||0);
+const authed=new Promise(res=>firebase.auth().onAuthStateChanged(u=>{if(u){uid=u.uid;res()}}));
+firebase.auth().signInAnonymously().catch(e=>{$("jerr").textContent="Auth error: "+e.code});
+
+/* ================= 先生 ================= */
+let H_={};
+$("toHost").onclick=()=>{$("levels").innerHTML=LV.map(l=>`<button class="lv" data-lv="${l.id}"><span class="ic" style="background:${l.c}">${l.ic}</span><span><b>${l.n}</b><small>${l.d}</small></span></button>`).join("");show("s-hlevel")};
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>show("s-entry"));
+$("levels").onclick=async e=>{
+  const b=e.target.closest("[data-lv]");if(!b)return;
+  b.disabled=true;$("herr").textContent="";
+  try{
+    await authed;
+    let pin;
+    for(let i=0;i<10;i++){pin=String(100000+Math.random()*900000|0);if(!(await db.ref("rooms/"+pin+"/host").get()).exists())break}
+    const qs=makeQs(b.dataset.lv);
+    await db.ref("rooms/"+pin).set({host:uid,n:qs.length,qs:qs.map(x=>x.q),st:{state:"lobby",qi:-1},created:TS});
+    await db.ref("keys/"+pin).set({host:uid,a:qs.map(x=>x.a)});
+    H_={pin,qs,ref:db.ref("rooms/"+pin),qi:-1,players:{}};
+    const url=location.origin+location.pathname;
+    $("joinurl").textContent=url.replace(/^https?:\/\//,"").replace(/index\.html$/,"");
+    $("lpin").textContent=pin;
+    $("qr").innerHTML="";try{new QRCode($("qr"),{text:url+"?pin="+pin,width:200,height:200})}catch(e){$("qr").classList.add("hide")}
+    H_.ref.child("players").on("value",s=>{
+      H_.players=s.val()||{};
+      const list=Object.values(H_.players);
+      $("lcount").textContent=list.length;
+      $("lnames").innerHTML=list.map(p=>`<span>${avOf(p)} ${esc(p.name)}</span>`).join("");
+      $("hstart").disabled=!list.length;
+    });
+    show("s-lobby");
+  }catch(err){$("herr").textContent="Error: "+err.message}
+  b.disabled=false;
+};
+$("hstart").onclick=()=>hostNext();
+$("hnext").onclick=()=>hostNext();
+$("hskip").onclick=()=>hostReveal();
+$("hboard").onclick=()=>hostBoard();
+
+async function hostNext(){
+  H_.qi++;
+  if(H_.qi>=H_.qs.length)return hostEnd();
+  const qi=H_.qi,q=H_.qs[qi].q;
+  await H_.ref.child("st").set({state:"question",qi,qStart:TS});
+  H_.qStart=(await H_.ref.child("st/qStart").get()).val();
+  H_.revealed=false;
+  $("hcnt").textContent=`សំណួរ ${kmn(qi+1)} / ${kmn(H_.qs.length)}`;
+  $("hqbox").innerHTML=qHTML(q);
+  $("hopts").innerHTML=optsHTML(q,false);
+  $("hans").textContent="0";
+  show("s-hq");
+  const aref=H_.ref.child("answers/"+qi);
+  H_.aref=aref;
+  aref.on("value",s=>{
+    const c=s.numChildren(),online=Object.values(H_.players).filter(p=>p.on!==false).length;
+    $("hans").textContent=`${c} / ${online}`;
+    if(c>0&&c>=online)hostReveal();
+  });
+  clearInterval(H_.tick);
+  H_.tick=setInterval(()=>{const left=1-(now()-H_.qStart)/1000/LIMIT;$("hbar").style.width=Math.max(0,left*100)+"%";if(left<=-0.05)hostReveal()},100);
+}
+
+async function hostReveal(){
+  if(H_.revealed)return;H_.revealed=true;
+  clearInterval(H_.tick);H_.aref&&H_.aref.off();
+  const qi=H_.qi,correct=H_.qs[qi].a;
+  await new Promise(r=>setTimeout(r,600)); // 遅れて届く回答を待つ
+  const ans=(await H_.ref.child("answers/"+qi).get()).val()||{};
+  const pl=(await H_.ref.child("players").get()).val()||{};
+  const counts=[0,0,0,0],up={};
+  const rows=Object.entries(pl).map(([id,p])=>{
+    const a=ans[id];if(a&&counts[a.i]!==undefined)counts[a.i]++;
+    const ok=!!a&&a.i===correct;let streak=0,gain=0;
+    if(ok){streak=(p.streak||0)+1;const dt=Math.max(0,(a.t-H_.qStart)/1000);gain=Math.round(1000*(1-Math.min(dt,LIMIT)/LIMIT/2))+Math.min((streak-1)*100,500)}
+    return{id,name:p.name,av:avOf(p),score:(p.score||0)+gain,streak,gain,ok};
+  }).sort((x,y)=>y.score-x.score);
+  rows.forEach((r,i)=>{for(const k of["score","streak","gain","ok"])up[`players/${r.id}/${k}`]=r[k];up[`players/${r.id}/rank`]=i+1});
+  up.st={state:"reveal",qi,qStart:H_.qStart,rv:{a:correct,c:counts}};
+  await H_.ref.update(up);
+  H_.rows=rows;
+  const q=H_.qs[qi].q,max=Math.max(1,...counts);
+  $("rvans").innerHTML=`${SHAPES[correct]} ${esc(q.o[correct])}`;
+  $("rvans").querySelector("svg").style.cssText=`width:40px;height:40px;vertical-align:middle;fill:var(--c${correct+1})`;
+  $("rvbars").innerHTML=counts.map((c,i)=>`<div style="height:${12+c/max*88}%;background:var(--c${i+1});opacity:${i===correct?1:.35}">${c}${i===correct?" ✓":""}</div>`).join("");
+  show("s-hrev");
+}
+
+async function hostBoard(){
+  const last=H_.qi>=H_.qs.length-1;
+  await H_.ref.child("st").update({state:last?"end":"board"});
+  $("bhead").textContent=last?"🏆 លទ្ធផលចុងក្រោយ":"ចំណាត់ថ្នាក់";
+  const top=H_.rows.slice(0,5);
+  $("brank").innerHTML=(last?top.slice(3):top).map((r,i)=>{const n=last?i+4:i+1;return`<li><span>${["🥇","🥈","🥉"][n-1]||kmn(n)} ${r.av} ${esc(r.name)}</span><span>${r.score.toLocaleString()}</span></li>`}).join("");
+  $("bpod").classList.toggle("hide",!last);
+  if(last){const order=[1,0,2],h=[70,100,50],bg=["#ffc93c","#d9dde3","#e7a96b"];
+    $("bpod").innerHTML=order.filter(i=>top[i]).map(i=>`<div style="background:${bg[i]};min-height:${h[order.indexOf(i)]*1.6}px"><div class="e">${top[i].av}</div>${["🥇","🥈","🥉"][i]}<small>${esc(top[i].name)}</small><small>${top[i].score.toLocaleString()}</small></div>`).join("")}
+  $("hnext").textContent=last?"ទំព័រដើម":"បន្ទាប់ →";
+  if(last)$("hnext").onclick=()=>location.href=location.pathname;
+  show("s-hboard");
+}
+function hostEnd(){hostBoard()}
+
+/* ================= 生徒 ================= */
+let P_={};
+const qp=new URLSearchParams(location.search).get("pin");if(qp)$("pin").value=qp.replace(/\D/g,"").slice(0,6);
+try{$("name").value=localStorage.getItem("nq-name")||""}catch(e){}
+$("join").onclick=async()=>{
+  const pin=$("pin").value.trim(),name=$("name").value.trim().slice(0,16);
+  if(!/^\d{6}$/.test(pin))return $("jerr").textContent="សូមបញ្ចូលលេខកូដ ៦ ខ្ទង់";
+  if(!name)return $("jerr").textContent="សូមបញ្ចូលឈ្មោះ";
+  $("join").disabled=true;$("jerr").textContent="";
+  try{
+    await authed;
+    const ref=db.ref("rooms/"+pin);
+    if(!(await ref.child("host").get()).exists()){$("jerr").textContent="រកមិនឃើញហ្គេមនេះទេ";$("join").disabled=false;return}
+    const me=ref.child("players/"+uid);
+    if(!(await me.get()).exists()){
+      const cnt=(await ref.child("players").get()).numChildren();
+      if(cnt>=MAXP){$("jerr").textContent="ហ្គេមពេញហើយ (៣០ នាក់)";$("join").disabled=false;return}
+      await me.set({name,av:myAv,score:0,streak:0,on:true});
+    }
+    else await me.child("on").set(true);
+    me.child("on").onDisconnect().set(false);
+    db.ref(".info/connected").on("value",s=>{if(s.val())me.child("on").set(true).then(()=>me.child("on").onDisconnect().set(false)).catch(()=>{})});
+    try{localStorage.setItem("nq-name",name)}catch(e){}
+    P_={pin,ref,me,qs:(await ref.child("qs").get()).val()||[],answered:-1};
+    $("pwname").textContent=name;$("pwav").textContent=myAv;$("prav").textContent=myAv;
+    me.on("value",s=>{P_.p=s.val()||{};$("pscore").textContent=(P_.p.score||0).toLocaleString()});
+    ref.child("st").on("value",s=>playerState(s.val()||{}));
+  }catch(err){$("jerr").textContent="Error: "+err.message;$("join").disabled=false}
+};
+
+async function playerState(st){
+  clearInterval(P_.tick);
+  if(st.state==="lobby")return show("s-pwait");
+  if(st.state==="question"){
+    const q=P_.qs[st.qi];if(!q)return;
+    P_.qi=st.qi;P_.qStart=st.qStart;
+    $("pcnt").textContent=`សំណួរ ${kmn(st.qi+1)} / ${kmn(P_.qs.length)}`;
+    $("pqbox").innerHTML=qHTML(q);
+    $("popts").innerHTML=optsHTML(q,true);
+    show("s-pq");
+    const mine=(await P_.ref.child(`answers/${st.qi}/${uid}`).get()).exists();
+    if(mine)return $("pdone").classList.remove("hide");
+    P_.tick=setInterval(()=>{const left=1-(now()-P_.qStart)/1000/LIMIT;$("pbar").style.width=Math.max(0,left*100)+"%";if(left<=0){clearInterval(P_.tick);$("popts").querySelectorAll("button").forEach(b=>b.disabled=true)}},100);
+    return;
+  }
+  if(st.state==="reveal"||st.state==="board"||st.state==="end"){
+    const p=(await P_.me.get()).val()||{};
+    const answered=st.rv?(await P_.ref.child(`answers/${st.qi}/${uid}`).get()).exists():true;
+    $("pres").className="full "+(p.ok?"good":"bad");
+    if(st.state==="end"){$("pres").className="full wait";$("prh").textContent="🏁 ចប់ហ្គេម";$("prplus").innerHTML="";}
+    else{
+      $("prh").textContent=p.ok?"ត្រឹមត្រូវ! 🎉":answered?"មិនត្រឹមត្រូវ":"អស់ម៉ោង! ⏰";
+      $("prplus").innerHTML=p.ok?`<span class="plus">+${p.gain}</span>${p.streak>=2?`<div>🔥 ត្រូវជាប់គ្នា ${kmn(p.streak)} ដង</div>`:""}`:(st.rv?`<div>ចម្លើយ៖ <b class="jp" style="font-size:24px">${esc(P_.qs[st.qi].o[st.rv.a])}</b></div>`:"");
+    }
+    $("prinfo").innerHTML=`លំដាប់ទី <b style="font-size:30px">${kmn(p.rank||"-")}</b> · ${(p.score||0).toLocaleString()} ពិន្ទុ`;
+    $("pdone").classList.add("hide");$("pres").classList.remove("hide");
+  }
+}
+$("popts").onclick=async e=>{
+  const b=e.target.closest(".a");if(!b||b.disabled)return;
+  clearInterval(P_.tick);
+  $("popts").querySelectorAll("button").forEach(x=>x.disabled=true);
+  $("pdone").classList.remove("hide");
+  try{await P_.ref.child(`answers/${P_.qi}/${uid}`).set({i:+b.dataset.i,t:TS})}catch(err){$("pdone").querySelector("div").textContent="ផ្ញើមិនបាន (time up)"}
+};
+})();
+</script>
+</body>
+</html>

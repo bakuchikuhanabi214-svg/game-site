@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>にほんごクイズ</title>
+<meta name="claude:search" content="A Kahoot-style Japanese quiz game for students, played alone on a phone. Pick a level (hiragana, basic words and greetings, or JLPT N5 words and grammar), answer ten timed four-choice questions with colored buttons, and earn more points for fast answers and streaks. Instructions are in Khmer; Japanese words can be heard aloud. Bright red and white, with big textbook-style kana.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&family=Klee+One:wght@600&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141018);--ink:light-dark(#1b1622,#f4eff7);--soft:light-dark(#f6f1f3,#221c27);--line:light-dark(#e8dfe3,#352d3b);--red:#e23c4a;--sun:#ffc93c;--c1:#e23c4a;--c2:#2f6fe0;--c3:#e6a400;--c4:#1f9e5a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Kantumruy Pro","M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;min-height:100dvh}
+.jp{font-family:"M PLUS Rounded 1c","Kantumruy Pro",sans-serif}
+.kana{font-family:"Klee One","M PLUS Rounded 1c",serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{min-height:100dvh;display:flex;flex-direction:column}
+.hero{background:var(--red);color:#fff;padding:28px 20px 70px;position:relative;overflow:hidden}
+.hero h1{margin:0;font:800 clamp(36px,10vw,52px)/1.05 "M PLUS Rounded 1c",sans-serif}
+.hero p{margin:8px 0 0;font-size:17px;opacity:.95}
+.sunc{position:absolute;right:-40px;top:-30px;width:190px;height:190px;border-radius:50%;background:var(--sun);opacity:.95}
+.floaty{position:absolute;right:22px;top:58px;font:600 64px/1 "Klee One",serif;color:#fff;transform:rotate(-8deg)}
+.levels{display:grid;gap:14px;padding:0 16px 24px;margin-top:-44px;max-width:640px;width:100%;align-self:center;position:relative}
+.lv{display:grid;grid-template-columns:74px 1fr auto;align-items:center;gap:14px;text-align:start;background:var(--bg);border:2px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 6px 0 var(--line);transition:transform .1s}
+.lv:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+.lv .ic{width:74px;height:74px;border-radius:16px;display:grid;place-items:center;color:#fff;font:600 38px/1 "Klee One",serif}
+.lv b{display:block;font-size:19px;line-height:1.3}
+.lv small{display:block;opacity:.75;font-size:14px;line-height:1.4}
+.lv .best{font-size:13px;text-align:end;opacity:.8;line-height:1.3}
+.lv .best strong{display:block;font-size:18px;opacity:1}
+.foot{margin-top:auto;padding:16px;text-align:center;font-size:13px;opacity:.6}
+</style>
+<section id="home">
+  <div class="hero">
+    <div class="sunc"></div><div class="floaty">あ</div>
+    <h1>にほんご<br>クイズ</h1>
+    <p>ហ្គេមសំណួរភាសាជប៉ុន · ជ្រើសរើសថ្នាក់របស់អ្នក</p>
+  </div>
+  <div class="levels" id="levels"></div>
+  <div class="foot">សំណួរ ១០ · ២០ វិនាទី · ឆ្លើយលឿន = ពិន្ទុច្រើន</div>
+</section>
+
+<style>
+#quiz{min-height:100dvh;display:flex;flex-direction:column;max-width:760px;margin:0 auto;padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;font-weight:700}
+.top .x{width:44px;height:44px;border-radius:12px;background:var(--soft);font-size:20px}
+.top .cnt{flex:1}
+.top .pts{background:var(--ink);color:var(--bg);border-radius:999px;padding:4px 14px}
+.timer{height:10px;border-radius:9px;background:var(--soft);margin:10px 0 4px;overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--red);border-radius:9px}
+.streak{min-height:24px;font-size:14px;font-weight:700;color:var(--red)}
+.qbox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:8px 0 16px}
+.qtext{font-size:17px;opacity:.85;max-width:34em}
+.big{font-size:clamp(80px,28vw,150px);line-height:1.1;font-weight:600}
+.mid{font-size:clamp(34px,10vw,56px);line-height:1.25;font-weight:800}
+.emo{font-size:64px;line-height:1}
+.say{display:inline-flex;align-items:center;gap:8px;background:var(--soft);border-radius:999px;padding:10px 20px;font-weight:700;min-height:44px}
+.say.huge{width:150px;height:150px;border-radius:50%;justify-content:center;font-size:60px;background:var(--red);color:#fff}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.a{display:flex;align-items:center;gap:10px;min-height:92px;border-radius:16px;padding:12px;color:#fff;font-weight:800;font-size:clamp(20px,5.6vw,30px);line-height:1.2;text-align:start;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .08s,opacity .2s}
+.a:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.a svg{flex:none;width:26px;height:26px;fill:#fff}
+.a span{overflow-wrap:anywhere}
+.a.sm{font-size:clamp(15px,4.2vw,20px);font-weight:700}
+.a:nth-child(1){background:var(--c1)}.a:nth-child(2){background:var(--c2)}.a:nth-child(3){background:var(--c3)}.a:nth-child(4){background:var(--c4)}
+.a.dim{opacity:.28}.a.ok{outline:4px solid var(--ink);outline-offset:2px}
+</style>
+<section id="quiz" class="hide">
+  <div class="top"><button class="x" id="quit" aria-label="ទំព័រដើម">✕</button><div class="cnt" id="cnt"></div><div class="pts" id="pts">0</div></div>
+  <div class="timer"><i id="bar"></i></div>
+  <div class="streak" id="stk"></div>
+  <div class="qbox" id="qbox"></div>
+  <div class="ans" id="ans"></div>
+</section>
+
+<style>
+#fb{position:fixed;inset:auto 0 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));color:#fff;border-radius:22px 22px 0 0;transform:translateY(110%);transition:transform .25s ease-out;z-index:5;text-align:center}
+#fb.on{transform:none}
+#fb.good{background:#1f9e5a}#fb.bad{background:#c42836}
+#fb h2{margin:0;font-size:28px;line-height:1.2}
+#fb p{margin:6px 0 14px;font-size:17px}
+#fb .plus{font:800 22px/1 "M PLUS Rounded 1c",sans-serif;background:rgba(255,255,255,.2);display:inline-block;padding:6px 14px;border-radius:999px;margin-top:8px}
+.btn{display:block;width:100%;max-width:420px;margin:0 auto;min-height:56px;border-radius:16px;font-weight:800;font-size:20px;background:#fff;color:#1b1622;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+</style>
+<div id="fb" role="status"><h2 id="fbh"></h2><div id="fbplus"></div><p id="fbp"></p><button class="btn" id="next">បន្ទាប់ →</button></div>
+
+<style>
+#result{min-height:100dvh;max-width:640px;margin:0 auto;padding:24px 16px 32px;text-align:center}
+.medal{width:170px;height:170px;margin:4px auto 10px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font:800 54px/1 "M PLUS Rounded 1c",sans-serif;color:#1b1622;box-shadow:0 8px 0 #e0a800}
+#result h2{margin:0;font-size:32px;line-height:1.2}
+.stars{font-size:40px;letter-spacing:6px;margin:6px 0;color:var(--sun)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.stats div{background:var(--soft);border-radius:14px;padding:10px 4px;font-size:13px;line-height:1.3}
+.stats b{display:block;font-size:24px}
+.miss{text-align:start;margin:18px 0}
+.miss h3{font-size:18px;margin:0 0 8px}
+.miss li{list-style:none;display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.miss ul{padding:0;margin:0;background:var(--soft);border-radius:14px}
+.miss .j{font-weight:800}
+.row{display:grid;gap:10px}
+.btn.red{background:var(--red);color:#fff}.btn.gray{background:var(--soft);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+</style>
+<section id="result" class="hide">
+  <div class="medal" id="rsc">0</div>
+  <h2 id="rh"></h2>
+  <div class="stars" id="rst"></div>
+  <div class="stats" id="rstats"></div>
+  <div class="miss" id="rmiss"></div>
+  <div class="row"><button class="btn red" id="again">លេងម្តងទៀត</button><button class="btn gray" id="home2">ទំព័រដើម</button></div>
+</section>
+
+<script>
+{
+/* ===== データ ===== */
+const H="あa いi うu えe おo かka きki くku けke こko さsa しshi すsu せse そso たta ちchi つtsu てte とto なna にni ぬnu ねne のno はha ひhi ふfu へhe ほho まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa をwo んn".split(" ").map(s=>({k:s[0],r:s.slice(1)}));
+const LOOK={"ぬ":"めねの","め":"ぬあの","ね":"れわぬ","れ":"ねわる","わ":"ねれね","は":"ほけま","ほ":"はま","ま":"ほも","さ":"ちきそ","ち":"さら","き":"さま","る":"ろら","ろ":"るら","あ":"おめ","お":"あむ","い":"こり","こ":"いに","し":"つも","つ":"しう","う":"らつ","ら":"うち","く":"へし","て":"そと","そ":"てろ","ん":"そ","た":"な","な":"た"};
+
+/* 9・10年生：あいさつ・基礎語彙  km=クメール語（要ネイティブ確認） */
+const V9=[
+{j:"おはようございます",km:"អរុណសួស្តី",e:"🌅"},{j:"こんにちは",km:"សួស្តី",e:"👋"},{j:"こんばんは",km:"សាយណ្ហសួស្តី",e:"🌙"},
+{j:"ありがとうございます",km:"អរគុណ",e:"🙏"},{j:"すみません",km:"សុំទោស",e:"🙇"},{j:"さようなら",km:"លាហើយ",e:"👋"},
+{j:"おやすみなさい",km:"រាត្រីសួស្តី",e:"😴"},{j:"はじめまして",km:"រីករាយដែលបានស្គាល់",e:"🤝"},
+{j:"いち",km:"១ (មួយ)",e:"1️⃣"},{j:"に",km:"២ (ពីរ)",e:"2️⃣"},{j:"さん",km:"៣ (បី)",e:"3️⃣"},{j:"よん",km:"៤ (បួន)",e:"4️⃣"},{j:"ご",km:"៥ (ប្រាំ)",e:"5️⃣"},
+{j:"ろく",km:"៦ (ប្រាំមួយ)",e:"6️⃣"},{j:"なな",km:"៧ (ប្រាំពីរ)",e:"7️⃣"},{j:"はち",km:"៨ (ប្រាំបី)",e:"8️⃣"},{j:"きゅう",km:"៩ (ប្រាំបួន)",e:"9️⃣"},{j:"じゅう",km:"១០ (ដប់)",e:"🔟"},
+{j:"おとうさん",km:"ឪពុក",e:"👨"},{j:"おかあさん",km:"ម្តាយ",e:"👩"},{j:"おにいさん",km:"បងប្រុស",e:"👦"},{j:"おねえさん",km:"បងស្រី",e:"👧"},
+{j:"あか",km:"ពណ៌ក្រហម",e:"🟥"},{j:"あお",km:"ពណ៌ខៀវ",e:"🟦"},{j:"しろ",km:"ពណ៌ស",e:"⬜"},{j:"くろ",km:"ពណ៌ខ្មៅ",e:"⬛"},{j:"きいろ",km:"ពណ៌លឿង",e:"🟨"},
+{j:"みず",km:"ទឹក",e:"💧"},{j:"ごはん",km:"បាយ",e:"🍚"},{j:"ねこ",km:"ឆ្មា",e:"🐱"},{j:"いぬ",km:"ឆ្កែ",e:"🐶"},{j:"ほん",km:"សៀវភៅ",e:"📕"},
+{j:"がっこう",km:"សាលារៀន",e:"🏫"},{j:"せんせい",km:"គ្រូ",e:"🧑‍🏫"},{j:"がくせい",km:"សិស្ស",e:"🎒"},{j:"ともだち",km:"មិត្តភក្តិ",e:"🧑‍🤝‍🧑"},{j:"くるま",km:"ឡាន",e:"🚗"}
+];
+
+/* 11・12年生：N5語彙（漢字） */
+const V5=[
+{k:"山",r:"やま",km:"ភ្នំ"},{k:"川",r:"かわ",km:"ទន្លេ"},{k:"水",r:"みず",km:"ទឹក"},{k:"火",r:"ひ",km:"ភ្លើង"},{k:"人",r:"ひと",km:"មនុស្ស"},
+{k:"口",r:"くち",km:"មាត់"},{k:"目",r:"め",km:"ភ្នែក"},{k:"手",r:"て",km:"ដៃ"},{k:"雨",r:"あめ",km:"ភ្លៀង"},{k:"花",r:"はな",km:"ផ្កា"},
+{k:"学校",r:"がっこう",km:"សាលារៀន"},{k:"先生",r:"せんせい",km:"គ្រូ"},{k:"今日",r:"きょう",km:"ថ្ងៃនេះ"},{k:"明日",r:"あした",km:"ថ្ងៃស្អែក"},{k:"昨日",r:"きのう",km:"ម្សិលមិញ"},
+{k:"大きい",r:"おおきい",km:"ធំ"},{k:"小さい",r:"ちいさい",km:"តូច"},{k:"高い",r:"たかい",km:"ថ្លៃ / ខ្ពស់"},{k:"安い",r:"やすい",km:"ថោក"},
+{k:"食べる",r:"たべる",km:"ញ៉ាំ"},{k:"飲む",r:"のむ",km:"ផឹក"},{k:"行く",r:"いく",km:"ទៅ"},{k:"来る",r:"くる",km:"មក"},{k:"見る",r:"みる",km:"មើល"},{k:"書く",r:"かく",km:"សរសេរ"}
+];
+/* 文法：s=文（＿が空欄）, a=正解, o=選択肢 */
+const G5=[
+{s:"わたし ＿ がくせいです。",a:"は",o:["は","を","に","で"]},
+{s:"パン ＿ たべます。",a:"を",o:["を","は","に","の"]},
+{s:"あした がっこう ＿ いきます。",a:"に",o:["に","を","の","が"]},
+{s:"としょかん ＿ べんきょうします。",a:"で",o:["で","を","が","の"]},
+{s:"これは わたし ＿ ほんです。",a:"の",o:["の","に","を","で"]},
+{s:"わたしは ねこ ＿ すきです。",a:"が",o:["が","を","で","に"]},
+{s:"きのう えいがを ＿。",a:"みました",o:["みました","みます","みて","みましょう"]},
+{s:"この りんごは ＿ ですか。",a:"いくら",o:["いくら","だれ","どこ","いつ"]},
+{s:"トイレは ＿ ですか。",a:"どこ",o:["どこ","なに","いくら","だれ"]},
+{s:"あの ひとは ＿ ですか。",a:"だれ",o:["だれ","どこ","いつ","いくら"]},
+{s:"たんじょうびは ＿ ですか。",a:"いつ",o:["いつ","だれ","どこ","なに"]},
+{s:"わたしは コーヒーを ＿。（ផឹក）",a:"のみます",o:["のみます","たべます","みます","いきます"]}
+];
+
+const T={
+k2r:"តើអក្សរនេះអានថាដូចម្តេច?",r2k:"តើអក្សរមួយណាអានថា",a2k:"ស្តាប់ ហើយជ្រើសរើសអក្សរដែលត្រឹមត្រូវ",
+j2m:"តើពាក្យនេះមានន័យថាអ្វី?",m2j:"តើភាសាជប៉ុននិយាយថាដូចម្តេច?",kr:"តើអក្សរកាន់ជិនេះអានថាដូចម្តេច?",km:"តើពាក្យនេះមានន័យថាអ្វី?",g:"ជ្រើសរើសពាក្យដែលត្រូវដាក់ក្នុងចន្លោះ"
+};
+const LV=[
+{id:"g8",n:"ថ្នាក់ទី ៨",d:"អក្សរហ៊ីរ៉ាហ្គាណា (ひらがな)",ic:"あ",c:"#e23c4a"},
+{id:"g9",n:"ថ្នាក់ទី ៩–១០",d:"ពាក្យស្វាគមន៍ និងពាក្យមូលដ្ឋាន",ic:"こ",c:"#2f6fe0"},
+{id:"g11",n:"ថ្នាក់ទី ១១–១២",d:"JLPT N5 · កាន់ជិ និងវេយ្យាករណ៍",ic:"日",c:"#1f9e5a"}
+];
+
+/* ===== 道具 ===== */
+const $=i=>document.getElementById(i);
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pick=(pool,ans,n,key,extra=[])=>{const out=[ans];for(const x of [...extra,...sh(pool)]){if(out.length>=n)break;if(!out.some(o=>o[key]===x[key]))out.push(x)}return sh(out)};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* 音声（日本語の声が端末にある時だけ） */
+let jaVoice=null;
+const findVoice=()=>{try{jaVoice=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang))||null}catch(e){}};
+try{findVoice();speechSynthesis.onvoiceschanged=findVoice}catch(e){}
+const speak=t=>{try{if(!jaVoice)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.voice=jaVoice;u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+
+/* 効果音 */
+let ac;
+const beep=ok=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const notes=ok?[660,880]:[300,220];notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ok?"triangle":"sawtooth";o.frequency.value=f;g.gain.setValueAtTime(.12,ac.currentTime+i*.12);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.12+.2);o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.12);o.stop(ac.currentTime+i*.12+.22)})}catch(e){}};
+
+/* ===== 問題づくり ===== */
+function makeQs(lv){
+  const qs=[];
+  if(lv==="g8"){
+    const src=sh(H).slice(0,10);
+    src.forEach((h,i)=>{
+      const look=(LOOK[h.k]||"").split("").map(k=>H.find(x=>x.k===k)).filter(Boolean);
+      const types=jaVoice?["k2r","r2k","a2k"]:["k2r","r2k"];
+      const t=types[i%types.length];
+      const opts=pick(H,h,4,"k",t==="k2r"?[]:look);
+      if(t==="k2r")qs.push({t,show:`<div class="big kana">${h.k}</div>`,say:h.k,o:opts.map(x=>x.r),a:h.r,ja:h.k,mean:h.r});
+      if(t==="r2k")qs.push({t,show:`<div class="mid">「 ${h.r} 」</div>`,o:opts.map(x=>x.k),a:h.k,kana:1,ja:h.k,mean:h.r});
+      if(t==="a2k")qs.push({t,audio:h.k,o:opts.map(x=>x.k),a:h.k,kana:1,ja:h.k,mean:h.r});
+    });
+  }
+  if(lv==="g9"){
+    sh(V9).slice(0,10).forEach((v,i)=>{
+      const opts=pick(V9,v,4,"j");
+      if(i%2===0)qs.push({t:"j2m",show:`<div class="mid jp">${v.j}</div>`,say:v.j,o:opts.map(x=>x.km),a:v.km,sm:1,ja:v.j,mean:v.km});
+      else qs.push({t:"m2j",show:`<div class="emo">${v.e}</div><div class="mid" style="font-size:32px">${v.km}</div>`,o:opts.map(x=>x.j),a:v.j,sm:1,ja:v.j,mean:v.km,sayAfter:v.j});
+    });
+  }
+  if(lv==="g11"){
+    const vs=sh(V5).slice(0,6),gs=sh(G5).slice(0,4);
+    vs.forEach((v,i)=>{
+      const opts=pick(V5,v,4,"k");
+      if(i%2===0)qs.push({t:"kr",show:`<div class="big jp" style="font-size:clamp(64px,22vw,120px)">${v.k}</div>`,o:opts.map(x=>x.r),a:v.r,ja:`${v.k}（${v.r}）`,mean:v.km,sayAfter:v.r});
+      else qs.push({t:"km",show:`<div class="big jp" style="font-size:clamp(56px,18vw,100px)">${v.k}</div><div class="jp" style="opacity:.7">${v.r}</div>`,say:v.r,o:opts.map(x=>x.km),a:v.km,sm:1,ja:`${v.k}（${v.r}）`,mean:v.km});
+    });
+    gs.forEach(g=>qs.push({t:"g",show:`<div class="mid jp" style="font-size:clamp(26px,7vw,40px)">${esc(g.s).replace("＿",'<span style="display:inline-block;min-width:2.4em;border-bottom:4px solid var(--red)">　</span>')}</div>`,o:sh(g.o),a:g.a,ja:g.s.replace("＿",g.a),mean:"",sayAfter:g.s.replace(/（.*）/,"").replace("＿",g.a)}));
+    return sh(qs);
+  }
+  return qs;
+}
+
+/* ===== 進行 ===== */
+const SHAPES=['<svg viewBox="0 0 24 24"><path d="M12 2 23 21H1z"/></svg>','<svg viewBox="0 0 24 24"><path d="M12 1 23 12 12 23 1 12z"/></svg>','<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/></svg>','<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2"/></svg>'];
+const LIMIT=20;
+let S=null,tick=null,t0=0,locked=false;
+
+function show(id){for(const s of["home","quiz","result"])$(s).classList.toggle("hide",s!==id);window.scrollTo(0,0)}
+
+function renderHome(){
+  $("levels").innerHTML=LV.map(l=>{const b=store.get("nq-best-"+l.id);return`<button class="lv" data-lv="${l.id}"><span class="ic" style="background:${l.c}">${l.ic}</span><span><b>${l.n}</b><small>${l.d}</small></span><span class="best">ពិន្ទុខ្ពស់<strong>${b?b.toLocaleString():"—"}</strong></span></button>`}).join("");
+  show("home");
+}
+
+function start(lv){findVoice();S={lv,qs:makeQs(lv),i:0,score:0,streak:0,best:0,right:0,miss:[]};show("quiz");ask()}
+
+function ask(){
+  const q=S.qs[S.i];locked=false;
+  $("cnt").textContent=`សំណួរ ${S.i+1} / ${S.qs.length}`;
+  $("pts").textContent=S.score.toLocaleString();
+  $("stk").textContent=S.streak>=2?`🔥 ត្រូវជាប់គ្នា ${S.streak} ដង`:"";
+  let head=q.t==="r2k"?`${T.r2k}`:T[q.t];
+  let body=q.audio?`<button class="say huge" id="play" aria-label="ស្តាប់">🔊</button><div style="font-size:14px;opacity:.7">ចុចដើម្បីស្តាប់ម្តងទៀត</div>`:q.show;
+  if(q.say&&jaVoice)body+=`<button class="say" id="play">🔊 ស្តាប់</button>`;
+  $("qbox").innerHTML=`<div class="qtext">${head}</div>${body}`;
+  $("ans").innerHTML=q.o.map((o,i)=>`<button class="a${q.sm?" sm":""}" data-i="${i}">${SHAPES[i]}<span class="${q.kana?"kana":"jp"}" style="${q.kana?"font-size:clamp(34px,10vw,48px)":""}">${esc(o)}</span></button>`).join("");
+  const p=$("play");if(p)p.onclick=()=>speak(q.audio||q.say);
+  if(q.audio||q.say)setTimeout(()=>speak(q.audio||q.say),250);
+  t0=performance.now();clearInterval(tick);
+  const bar=$("bar");bar.style.width="100%";
+  tick=setInterval(()=>{const left=1-(performance.now()-t0)/1000/LIMIT;bar.style.width=Math.max(0,left*100)+"%";bar.style.background=left<.25?"#c42836":"";if(left<=0)answer(-1)},100);
+}
+
+function answer(idx){
+  if(locked)return;locked=true;clearInterval(tick);
+  const q=S.qs[S.i],sec=(performance.now()-t0)/1000;
+  const ok=idx>=0&&q.o[idx]===q.a;
+  [...$("ans").children].forEach((b,i)=>{const c=q.o[i]===q.a;b.classList.toggle("ok",c);if(!c)b.classList.add("dim")});
+  let gain=0;
+  if(ok){S.streak++;S.right++;gain=Math.round(1000*(1-Math.min(sec,LIMIT)/LIMIT/2))+Math.min((S.streak-1)*100,500);S.score+=gain}
+  else{S.streak=0;S.miss.push(q)}
+  S.best=Math.max(S.best,S.streak);
+  beep(ok);
+  if(q.sayAfter)setTimeout(()=>speak(q.sayAfter),300);
+  $("fb").className="on "+(ok?"good":"bad");
+  $("fbh").textContent=ok?"ត្រឹមត្រូវ! 🎉":idx<0?"អស់ម៉ោង! ⏰":"មិនត្រឹមត្រូវ";
+  $("fbplus").innerHTML=ok?`<span class="plus">+${gain}</span>`:"";
+  $("fbp").innerHTML=ok?(S.streak>=2?`🔥 ត្រូវជាប់គ្នា ${S.streak} ដង`:"ល្អណាស់!"):`ចម្លើយត្រឹមត្រូវ៖ <b class="jp" style="font-size:22px">${esc(q.a)}</b>`;
+  $("next").focus({preventScroll:true});
+}
+
+function next(){
+  $("fb").className="";
+  S.i++;
+  if(S.i<S.qs.length)ask();else finish();
+}
+
+function finish(){
+  const n=S.qs.length,pct=S.right/n;
+  const key="nq-best-"+S.lv,prev=store.get(key)||0,isNew=S.score>prev;
+  if(isNew)store.set(key,S.score);
+  $("rsc").textContent=`${S.right}/${n}`;
+  $("rh").textContent=pct>=.9?"អស្ចារ្យណាស់!":pct>=.6?"ល្អណាស់!":"ព្យាយាមទៀត!";
+  $("rst").textContent="★".repeat(pct>=.9?3:pct>=.6?2:pct>=.3?1:0).padEnd(3,"☆");
+  $("rstats").innerHTML=`<div><b>${S.score.toLocaleString()}</b>ពិន្ទុ${isNew?" 🏆":""}</div><div><b>${S.best}</b>ត្រូវជាប់គ្នា</div><div><b>${Math.max(prev,S.score).toLocaleString()}</b>ពិន្ទុខ្ពស់</div>`;
+  $("rmiss").innerHTML=S.miss.length?`<h3>រំលឹកចម្លើយដែលខុស</h3><ul>${S.miss.map(q=>`<li><span class="j jp">${esc(q.ja)}</span><span>${esc(q.mean)}</span></li>`).join("")}</ul>`:"";
+  show("result");
+}
+
+/* ===== イベント ===== */
+$("levels").addEventListener("click",e=>{const b=e.target.closest("[data-lv]");if(b)start(b.dataset.lv)});
+$("ans").addEventListener("click",e=>{const b=e.target.closest(".a");if(b)answer(+b.dataset.i)});
+$("next").onclick=next;
+$("quit").onclick=()=>{clearInterval(tick);$("fb").className="";renderHome()};
+$("again").onclick=()=>start(S.lv);
+$("home2").onclick=renderHome;
+
+renderHome();
+}
+</script>
+</body>
+</html>
