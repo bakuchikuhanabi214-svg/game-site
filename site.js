@@ -9,6 +9,7 @@ const GAMES = {
   'pikotto':      { url: 'https://pikotto.emojiclash.com/' },
   'jinsei':       { url: 'https://jinsei.emojiclash.com/' },
   'anayomi':      { url: 'https://yomi.emojiclash.com/' },
+  'phnompenh':    { url: '' },
 };
 
 // =====================================================================
