@@ -10,6 +10,7 @@ const GAMES = {
   'jinsei':       { url: 'https://jinsei.emojiclash.com/' },
   'anayomi':      { url: 'https://yomi.emojiclash.com/' },
   'phnompenh':    { url: 'https://dead.emojiclash.com/' },
+  'kusobato':     { url: '' },
 };
 
 // =====================================================================
